@@ -246,6 +246,7 @@ services:
       ORIGIN: ${OPENGYM_ORIGIN:-http://localhost:8081}
       FIRST_USER_ADMIN: 1        # the first profile created becomes admin
       INVITE_ONLY: ${OPENGYM_INVITE_ONLY:-}
+      MCP: "on"                  # show the MCP address in Settings
     volumes:
       - ${APPDATA}/opengym:/data   # accounts, passkeys, workouts: back this up
 
@@ -258,5 +259,19 @@ services:
     environment:
       BACKEND: opengym-api
       PORT: 3000
+      MCP_BACKEND: opengym-mcp   # /mcp is proxied here
     ports:
       - 127.0.0.1:8081:80
+
+  # MCP over HTTPS so Claude can read and write routines. Holds no data or
+  # secrets: every request needs a scoped token from openGym's settings.
+  opengym-mcp:
+    image: ghcr.io/duartesantos8/opengym-mcp:latest
+    container_name: opengym-mcp
+    restart: unless-stopped
+    depends_on:
+      - opengym-api
+    environment:
+      TZ: ${TZ}
+      OPENGYM_API_URL: http://opengym-api:3000
+      ORIGIN: ${OPENGYM_ORIGIN:-http://localhost:8081}

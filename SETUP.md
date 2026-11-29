@@ -95,3 +95,14 @@ openGym signs in with passkeys, which browsers only allow over HTTPS on a fixed 
 6. Then set `OPENGYM_INVITE_ONLY=1` and run `docker compose up -d opengym-api`.
 
 Data lives in `/opt/appdata/opengym`.
+
+## 12. Connect Claude to openGym
+The `opengym-mcp` container serves openGym's tools at `<OPENGYM_ORIGIN>/mcp`.
+
+1. In openGym: Settings → Integrations → API tokens → New token. Allow **See** for what Claude should read, and **Change directly** only for what it should write (Plans & routines; Workouts to log sessions). The token is shown once. Never commit it.
+2. On a computer connected to Tailscale, add it to Claude Code:
+   ```bash
+   claude mcp add --transport http --scope user opengym <OPENGYM_ORIGIN>/mcp --header "Authorization: Bearer ogt_YOUR_TOKEN"
+   ```
+
+The claude.ai web and phone apps cannot use this: they connect from Anthropic's servers, which cannot reach a tailnet-only address.
