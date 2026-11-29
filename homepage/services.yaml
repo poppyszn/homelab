@@ -71,6 +71,14 @@
           username: "{{HOMEPAGE_VAR_QBT_USER}}"
           password: "{{HOMEPAGE_VAR_QBT_PASS}}"
 
+- Fitness:
+    - openGym:
+        icon: mdi-dumbbell
+        href: "{{HOMEPAGE_VAR_OPENGYM_URL}}"
+        description: Workout tracker (Tailscale only)
+        server: my-docker
+        container: opengym-web
+
 - Operations:
     - Dozzle:
         icon: dozzle.png

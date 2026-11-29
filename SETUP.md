@@ -79,3 +79,19 @@ ls -li /data/torrents/tv/* /data/media/tv/*/*
 sudo tailscale up --ssh
 ```
 Open the printed URL to log in. From any device on your tailnet, use the server's Tailscale name or IP in place of `SERVER_IP`.
+
+## 11. openGym
+openGym signs in with passkeys, which browsers only allow over HTTPS on a fixed hostname. Tailscale Serve provides that without exposing anything to the internet.
+
+1. In the Tailscale admin console, settle the machine's name first. **Passkeys are bound to it**, so renaming it later breaks sign-in.
+2. On the admin console's DNS page, enable **MagicDNS** and **HTTPS Certificates**.
+3. Set `OPENGYM_RP_ID` (the hostname) and `OPENGYM_ORIGIN` (`https://` + hostname) in `.env`. `tailscale status --json | grep -m1 DNSName` shows the name.
+4. Start it and publish it on the tailnet:
+   ```bash
+   docker compose up -d opengym-api opengym-web homepage
+   sudo tailscale serve --bg http://127.0.0.1:8081
+   ```
+5. Open `OPENGYM_ORIGIN` on a device connected to Tailscale and create your profile right away. The first one becomes admin.
+6. Then set `OPENGYM_INVITE_ONLY=1` and run `docker compose up -d opengym-api`.
+
+Data lives in `/opt/appdata/opengym`.

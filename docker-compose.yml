@@ -205,6 +205,7 @@ services:
       # Host header must match. Add a Tailscale name via HOMEPAGE_EXTRA_HOSTS.
       HOMEPAGE_ALLOWED_HOSTS: ${SERVER_IP},localhost,${HOMEPAGE_EXTRA_HOSTS:-localhost}
       HOMEPAGE_VAR_HOST: ${SERVER_IP}
+      HOMEPAGE_VAR_OPENGYM_URL: ${OPENGYM_ORIGIN:-http://localhost:8081}
       HOMEPAGE_VAR_SONARR_KEY: ${SONARR_API_KEY}
       HOMEPAGE_VAR_RADARR_KEY: ${RADARR_API_KEY}
       HOMEPAGE_VAR_PROWLARR_KEY: ${PROWLARR_API_KEY}
@@ -222,3 +223,40 @@ services:
       - ${DATA}:/data:ro
     ports:
       - 80:3000
+
+  # ===========================================================================
+  # openGym (workout tracker)
+  # Passkeys need HTTPS on a fixed hostname, so it is served over the tailnet
+  # with `tailscale serve` and only published on the host's loopback.
+  # Upstream's compose passes the whole .env to the API (env_file). Do NOT do
+  # that here: this .env holds every other app's keys and passwords.
+  # ===========================================================================
+
+  opengym-api:
+    image: ghcr.io/duartesantos8/opengym-api:latest
+    container_name: opengym-api
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      PORT: 3000
+      DATA_DIR: /data
+      TRUST_PROXY: 1             # only reachable through opengym-web
+      RP_ID: ${OPENGYM_RP_ID:-localhost}
+      RP_NAME: openGym
+      ORIGIN: ${OPENGYM_ORIGIN:-http://localhost:8081}
+      FIRST_USER_ADMIN: 1        # the first profile created becomes admin
+      INVITE_ONLY: ${OPENGYM_INVITE_ONLY:-}
+    volumes:
+      - ${APPDATA}/opengym:/data   # accounts, passkeys, workouts: back this up
+
+  opengym-web:
+    image: ghcr.io/duartesantos8/opengym-web:latest
+    container_name: opengym-web
+    restart: unless-stopped
+    depends_on:
+      - opengym-api
+    environment:
+      BACKEND: opengym-api
+      PORT: 3000
+    ports:
+      - 127.0.0.1:8081:80

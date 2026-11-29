@@ -16,6 +16,9 @@ layout:
   Downloads:
     style: row
     columns: 1
+  Fitness:
+    style: row
+    columns: 1
   Operations:
     style: row
     columns: 2

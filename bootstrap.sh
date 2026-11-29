@@ -76,7 +76,7 @@ getent group docker >/dev/null && usermod -aG docker "$MEDIA_USER"
 mkdir -p "$STACK"
 # Create every appdata dir up front, owned by the stack user. Otherwise Docker
 # creates missing bind-mount sources as root and the containers cannot write.
-mkdir -p "$APPDATA"/{qbittorrent,prowlarr,sonarr,radarr,bazarr,jellyfin,seerr,recyclarr,homepage}
+mkdir -p "$APPDATA"/{qbittorrent,prowlarr,sonarr,radarr,bazarr,jellyfin,seerr,recyclarr,homepage,opengym}
 mkdir -p "$DATA"/torrents/{incomplete,movies,tv} "$DATA"/media/{movies,tv}
 chown -R "$MEDIA_UID":"$MEDIA_GID" "$APPDATA" "$STACK"
 # Existing media on $DATA is left alone: no recursive chown/chmod (it would be
