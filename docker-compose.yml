@@ -226,8 +226,9 @@ services:
 
   # ===========================================================================
   # openGym (workout tracker)
-  # Passkeys need HTTPS on a fixed hostname, so it is served over the tailnet
-  # with `tailscale serve` and only published on the host's loopback.
+  # Passkeys need HTTPS on a fixed hostname, so the app is used over the tailnet
+  # via `tailscale serve`. Port 8081 is also open on the LAN (plain http) for
+  # token clients such as Claude's MCP connection; browser sign-in needs HTTPS.
   # Upstream's compose passes the whole .env to the API (env_file). Do NOT do
   # that here: this .env holds every other app's keys and passwords.
   # ===========================================================================
@@ -261,7 +262,7 @@ services:
       PORT: 3000
       MCP_BACKEND: opengym-mcp   # /mcp is proxied here
     ports:
-      - 127.0.0.1:8081:80
+      - 8081:80
 
   # MCP over HTTPS so Claude can read and write routines. Holds no data or
   # secrets: every request needs a scoped token from openGym's settings.
